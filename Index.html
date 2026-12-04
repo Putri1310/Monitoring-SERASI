@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{--ink:#142033;--redup:#5d6b82;--garis:#e3e8f0;--dasar:#f4f6fa;--kartu:#fff;--biru:#2a78d6;--tua:#0f2a4a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--dasar);color:var(--ink);font-size:13px}
+  header{background:var(--tua);color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+  h1{margin:0;font-size:19px;font-weight:600}
+  #waktu{color:#b9c8de;margin-top:3px}
+  main{padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 16px;background:var(--biru);color:#fff;cursor:pointer}
+  button:disabled{opacity:.55;cursor:default}
+  #pesan{margin-right:10px;color:#ffd98a}
+  #kartu{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px}
+  @media (max-width:1000px){#kartu{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
+  .kartu{background:var(--kartu);color:var(--ink);border:1px solid var(--garis);border-radius:10px;padding:10px 8px;text-align:left;display:flex;flex-direction:column}
+  .kartu span{display:block;color:var(--redup);font-weight:500;font-size:11px;line-height:1.3;min-height:2.6em;overflow-wrap:anywhere;hyphens:auto}
+  .kartu b{display:block;font-size:clamp(16px,1.6vw,26px);font-weight:600;margin-top:auto}
+  .kartu small{display:block;color:var(--redup);font-weight:400}
+  .kartu.aktif{border-color:var(--biru);box-shadow:0 0 0 2px var(--biru) inset}
+  section{background:var(--kartu);border:1px solid var(--garis);border-radius:12px;overflow:hidden}
+  .kepala{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--garis)}
+  h2{margin:0;font-size:15px;font-weight:600}
+  select,input{font:inherit;padding:8px 12px;border:1px solid #cbd3e1;border-radius:8px;background:#fff;color:var(--ink)}
+  #grafik{padding:12px 16px;columns:360px;column-gap:32px}
+  .bar{break-inside:avoid;display:grid;grid-template-columns:175px 1fr 48px;gap:10px;align-items:center;padding:4px 0;border-radius:4px}
+  .bar:hover{background:#eef4fd}
+  .bar i{display:block;height:12px;background:var(--biru);border-radius:0 4px 4px 0}
+  .bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+  .bingkai{overflow-x:auto}
+  table{border-collapse:separate;border-spacing:0;width:100%}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--garis);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  th{position:sticky;top:0;z-index:2;background:#eaf0f8;font-weight:600;white-space:normal;font-size:11px;cursor:pointer;vertical-align:bottom}
+  td:first-child,th:first-child{position:sticky;left:0;text-align:left;min-width:130px;font-weight:600}
+  td:first-child{background:#fff;z-index:1}
+  th:first-child{z-index:3}
+  td:last-child{font-weight:600}
+  tbody tr:hover td{background:#eef4fd}
+  tfoot td{background:#eaf0f8;font-weight:600;border-bottom:0}
+  tfoot td:first-child{background:#eaf0f8}
+  .gagal{color:#b00020;font-weight:700}
+  .catatan{color:var(--redup)}
+  .menu{display:flex;gap:6px;margin-top:10px}
+  .menu button{background:rgba(255,255,255,.12);padding:7px 14px;font-weight:600}
+  .menu button.aktif{background:#fff;color:var(--tua)}
+  [hidden]{display:none!important}
+  .ringkas{padding:14px 16px;font-size:15px;line-height:1.6;background:#f0f6ff;border-top:1px solid var(--garis)}
+  .ringkas:empty{display:none}
+  .bantuan{padding:10px 16px;border-top:1px solid var(--garis);color:var(--redup);font-size:13px}
+  .bantuan summary{cursor:pointer;font-weight:600;color:var(--ink)}
+  .bantuan ul{margin:8px 0 0;padding-left:20px;line-height:1.6}
+  .chips .lab{align-self:center;color:var(--redup);font-size:12px}
+  .alat{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat div{background:var(--kartu);border:1px solid var(--garis);border-radius:10px;padding:10px 14px}
+  .stat span{color:var(--redup);font-size:11px;display:block}
+  .stat b{display:block;font-size:20px;font-weight:600;margin-top:2px;overflow-wrap:anywhere}
+  .stat small{display:block;color:var(--redup);font-size:11px;margin-top:3px;line-height:1.35}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#fff;color:var(--ink);border:1px solid var(--garis);font-weight:500;padding:6px 12px}
+  .chip b{margin-left:6px}
+  .chip.aktif{border-color:var(--biru);background:#eef4fd}
+  .baru{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:10px 16px;border-bottom:1px solid var(--garis)}
+  .baru:last-child{border-bottom:0}
+  .baru .tgl{font-weight:600}
+  .baru .tgl small{display:block;color:var(--redup);font-weight:400}
+  .baru .wil{margin:0}
+  .baru .judul{margin-top:3px}
+  @media (max-width:700px){.baru{grid-template-columns:1fr}}
+  .peta td,.peta th{padding:4px 0;text-align:center;min-width:30px;font-size:11px}
+  .peta th{cursor:pointer}
+  .peta td:first-child,.peta th:first-child{min-width:150px;padding:6px 10px;text-align:left;font-size:12px}
+  .peta td.sel{cursor:pointer;border-left:1px solid #fff}
+  .peta td.sel:hover{outline:2px solid var(--tua);outline-offset:-2px}
+  .peta td.tot,.peta th.tot{font-weight:600;min-width:44px;background:#eaf0f8}
+  .hari details{border-bottom:1px solid var(--garis)}
+  .hari summary{padding:12px 16px;cursor:pointer;font-weight:600;display:flex;gap:10px;align-items:center}
+  .hari summary span{color:var(--redup);font-weight:400}
+  .hari summary.kosong{color:#9aa6b8;font-weight:400;cursor:default}
+  .isiHari{padding:0 16px 14px}
+  .wil{margin-top:10px;font-weight:600}
+  .item{display:flex;gap:8px;align-items:baseline;padding:4px 0 4px 12px;border-left:3px solid #cfe0f7;margin-left:4px}
+  .lencana{flex:none;font-size:10px;font-weight:600;border-radius:4px;padding:2px 6px;background:#eaf0f8;color:var(--tua)}
+  .item small{color:var(--redup)}
+</style>
+</head>
+<body>
+  <header>
+    <div><h1>Monitoring BPS Kabupaten/Kota se-NTT</h1><div id="waktu">Memuat data...</div></div>
+    <div><span id="pesan"></span><button id="perbarui">Perbarui data</button></div>
+    <nav class="menu" style="width:100%">
+      <button id="menuRekap" class="aktif">Rekap</button>
+      <button id="menuBulan">Per Bulan</button>
+    </nav>
+  </header>
+  <main id="viewRekap">
+    <div id="kartu"></div>
+    <section>
+      <div class="kepala"><h2 id="judulGrafik">Peringkat wilayah</h2><select id="ukuran" aria-label="Pilih data"></select></div>
+      <div id="grafik"></div>
+    </section>
+    <section>
+      <div class="kepala"><h2>Rekap lengkap</h2><input id="cari" type="search" placeholder="Cari kabupaten/kota"></div>
+      <div class="bingkai"><table><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+    </section>
+    <div class="catatan">BRS = angka rekap 01/11/2026 ditambah rilis baru dari API. "Total" hanya menjumlahkan infografis. Klik judul kolom untuk mengurutkan.</div>
+  </main>
+  <main id="viewBulan" hidden>
+    <section>
+      <div class="kepala">
+        <h2 id="judulBulan">Data baru per hari</h2>
+        <div class="alat">
+          <button id="mundur" title="Bulan sebelumnya">&#9664;</button>
+          <input id="bulan" type="hidden">
+          <select id="selBulan" aria-label="Bulan"></select>
+          <select id="selTahun" aria-label="Tahun"></select>
+          <button id="maju" title="Bulan berikutnya">&#9654;</button>
+          <select id="jenisBulan" aria-label="Jenis data"></select>
+        </div>
+      </div>
+      <div id="infoBulan" style="padding:10px 16px;color:var(--redup)"></div>
+      <div id="ringkas" class="ringkas"></div>
+    </section>
+    <div class="stat" id="statBulan"></div>
+    <div class="chips" id="jenisChip"></div>
+    <section>
+      <div class="kepala"><h2>5 data terbaru</h2><span class="catatan" id="ketTerbaru"></span></div>
+      <div id="terbaru"></div>
+    </section>
+    <section>
+      <div class="kepala"><h2>Kalender data baru</h2><span class="catatan">Angka di kotak = jumlah data baru pada tanggal itu. Klik kotak atau tanggal untuk melihat judulnya.</span></div>
+      <div class="bingkai"><table class="peta"><thead></thead><tbody></tbody></table></div>
+    </section>
+    <section class="hari">
+      <div class="kepala"><h2>Daftar judul per tanggal</h2></div>
+      <div id="daftarHari"></div>
+    </section>
+    <div class="catatan">Catatan: tanggal mengikuti tanggal rilis dari BPS. Tabel Dinamis dan Infografis tidak punya tanggal rilis, jadi dicatat pada tanggal sistem pertama kali menemukannya.</div>
+  </main>
+<script>
+  let data = null, urut = null, naik = false, pilih = 1;
+  const $ = s => document.querySelector(s);
+
+  function sel(tag, teks) {
+    const e = document.createElement(tag);
+    e.textContent = teks;
+    return e;
+  }
+
+  const angka = v => Number(v) || 0;
+  const format = n => n.toLocaleString('id-ID');
+  // jumlah satu kolom; sel GAGAL tidak ikut dan ditandai
+  const jumlah = i => data.baris.reduce((a, b) => a + angka(b[i]), 0);
+  const kosong = i => data.baris.filter(b => b[i] === '' || isNaN(Number(b[i]))).length;
+  const nama = i => i === data.judul.length - 1 ? 'Total Infografis' : data.judul[i];
+
+  function ringkasan() {
+    const kolom = data.judul.map((j, i) => i).slice(1);
+    $('#kartu').replaceChildren(...kolom.map(i => {
+      const k = document.createElement('button');
+      k.className = 'kartu' + (pilih === i ? ' aktif' : '');
+      k.append(sel('span', nama(i)), sel('b', format(jumlah(i))),
+        sel('small', kosong(i) ? kosong(i) + ' wilayah belum ada data' : 'se-NTT'));
+      k.onclick = () => { pilih = i; gambar(); };
+      return k;
+    }));
+
+    $('#ukuran').replaceChildren(...data.judul.slice(1).map((j, n) => {
+      const o = sel('option', nama(n + 1));
+      o.value = n + 1;
+      return o;
+    }));
+    $('#ukuran').value = pilih;
+    $('#judulGrafik').textContent = 'Peringkat wilayah: ' + nama(pilih);
+
+    const daftar = [...data.baris].sort((a, b) => angka(b[pilih]) - angka(a[pilih]));
+    const maks = Math.max(1, ...daftar.map(b => angka(b[pilih])));
+    $('#grafik').replaceChildren(...daftar.map((b, n) => {
+      const baris = document.createElement('div');
+      baris.className = 'bar';
+      baris.title = b[0] + ': ' + b[pilih] + ' (peringkat ' + (n + 1) + ')';
+      const alas = document.createElement('div'), isi = document.createElement('i');
+      isi.style.width = (angka(b[pilih]) / maks * 100) + '%';
+      alas.appendChild(isi);
+      baris.append(sel('span', (n + 1) + '. ' + b[0]), alas, sel('em', b[pilih]));
+      return baris;
+    }));
+  }
+
+  function gambar() {
+    ringkasan();
+    const kepala = document.createElement('tr');
+    data.judul.forEach((j, i) => {
+      const th = sel('th', (j || 'Wilayah') + (urut === i ? (naik ? ' ▲' : ' ▼') : ''));
+      th.onclick = () => { naik = urut === i ? !naik : i === 0; urut = i; gambar(); };
+      kepala.appendChild(th);
+    });
+    $('thead').replaceChildren(kepala);
+
+    const kata = $('#cari').value.trim().toLowerCase();
+    const baris = data.baris.filter(b => b[0].toLowerCase().includes(kata));
+    if (urut !== null) {
+      baris.sort((a, b) => {
+        const h = urut === 0 ? a[0].localeCompare(b[0]) : (Number(a[urut]) || 0) - (Number(b[urut]) || 0);
+        return naik ? h : -h;
+      });
+    }
+    $('tbody').replaceChildren(...baris.map(b => {
+      const tr = document.createElement('tr');
+      b.forEach(v => {
+        const td = sel('td', v);
+        if (v === 'GAGAL') td.className = 'gagal';
+        tr.appendChild(td);
+      });
+      return tr;
+    }));
+
+    const kaki = document.createElement('tr');
+    kaki.appendChild(sel('td', 'Jumlah se-NTT'));
+    data.judul.slice(1).forEach((j, n) => kaki.appendChild(sel('td', format(jumlah(n + 1)))));
+    $('tfoot').replaceChildren(kaki);
+  }
+
+  function gagal(e) {
+    $('#pesan').textContent = 'Gagal: ' + e.message;
+    $('#perbarui').disabled = false;
+  }
+
+  function muat() {
+    google.script.run.withFailureHandler(gagal).withSuccessHandler(d => {
+      data = d;
+      $('#waktu').textContent = d.waktu;
+      $('#perbarui').disabled = d.proses;
+      $('#pesan').textContent = d.proses ? 'Data sedang diperbarui, mohon tunggu beberapa menit.' : '';
+      gambar();
+    }).ambilRekap();
+  }
+
+  $('#ukuran').onchange = e => { pilih = Number(e.target.value); gambar(); };
+  $('#cari').oninput = () => data && gambar();
+  $('#perbarui').onclick = () => {
+    $('#perbarui').disabled = true;
+    $('#pesan').textContent = 'Meminta pembaruan...';
+    google.script.run.withFailureHandler(gagal).withSuccessHandler(muat).mintaPembaruan();
+  };
+  muat();
+  setInterval(muat, 60000);
+
+  // ===== Halaman Per Bulan =====
+  const NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const NAMA_HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  let bln = null, jenisPilih = '';
+
+  function tampil(nama) {
+    $('#viewRekap').hidden = nama !== 'rekap';
+    $('#viewBulan').hidden = nama !== 'bulan';
+    $('#menuRekap').className = nama === 'rekap' ? 'aktif' : '';
+    $('#menuBulan').className = nama === 'bulan' ? 'aktif' : '';
+    $('#perbarui').hidden = nama !== 'rekap';
+    if (nama === 'bulan') muatBulan();
+  }
+  $('#menuRekap').onclick = () => tampil('rekap');
+  $('#menuBulan').onclick = () => tampil('bulan');
+
+  function geser(n) {
+    const [t, b] = $('#bulan').value.split('-').map(Number);
+    const d = new Date(t, b - 1 + n, 1);
+    $('#bulan').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    muatBulan();
+  }
+  $('#mundur').onclick = () => geser(-1);
+  $('#maju').onclick = () => geser(1);
+  // pilihan bulan dan tahun berbahasa Indonesia (menggantikan kotak bulan bawaan browser)
+  function sinkronBulan() {
+    const [t, b] = $('#bulan').value.split('-').map(Number);
+    if (!$('#selBulan').options.length) {
+      NAMA_BULAN.forEach((nm, i) => { const o = sel('option', nm); o.value = i + 1; $('#selBulan').appendChild(o); });
+    }
+    const thIni = new Date().getFullYear();
+    const dari = Math.min(thIni - 3, t), sampai = Math.max(thIni + 1, t);
+    $('#selTahun').replaceChildren(...Array.from({ length: sampai - dari + 1 }, (_, i) => {
+      const o = sel('option', String(dari + i)); o.value = dari + i; return o;
+    }));
+    $('#selBulan').value = b;
+    $('#selTahun').value = t;
+  }
+  function gantiBulan() {
+    $('#bulan').value = $('#selTahun').value + '-' + String($('#selBulan').value).padStart(2, '0');
+    muatBulan();
+  }
+  $('#selBulan').onchange = gantiBulan;
+  $('#selTahun').onchange = gantiBulan;
+  $('#jenisBulan').onchange = e => { jenisPilih = e.target.value; if (bln) gambarBulan(); };
+
+  function muatBulan() {
+    if (!$('#bulan').value) {
+      const n = new Date();
+      $('#bulan').value = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0');
+    }
+    sinkronBulan();
+    const [t, b] = $('#bulan').value.split('-').map(Number);
+    $('#infoBulan').textContent = 'Memuat...';
+    google.script.run.withFailureHandler(e => { $('#infoBulan').textContent = 'Gagal: ' + e.message; })
+      .withSuccessHandler(d => {
+        bln = d; bln.tahun = t; bln.bulan = b;
+        if ($('#jenisBulan').options.length === 0) {
+          ['', ...d.jenis].forEach(j => { const o = sel('option', j || 'Semua jenis data'); o.value = j; $('#jenisBulan').appendChild(o); });
+        }
+        gambarBulan();
+      }).ambilBulan(t, b);
+  }
+
+  function gambarBulan() {
+    const d = bln;
+    $('#judulBulan').textContent = 'Data baru ' + NAMA_BULAN[d.bulan - 1] + ' ' + d.tahun;
+    $('#infoBulan').textContent = !d.ada
+      ? 'Belum ada data. Jalankan fungsi siapkanBulanan di Apps Script dan tunggu sampai selesai.'
+      : (d.proses ? 'Sedang memperbarui data, hasil bisa belum lengkap. ' : '') +
+        (d.selesai ? 'Data terakhir diperbarui: ' + d.selesai : '');
+
+    const rows = d.baris.filter(r => !jenisPilih || r[2] === jenisPilih);
+    const hit = {};          // wilayah -> hari -> jumlah
+    const rinci = {};        // hari -> wilayah -> [[jenis, judul, sumber]]
+    rows.forEach(r => {
+      ((hit[r[1]] = hit[r[1]] || {})[r[0]] = ((hit[r[1]] || {})[r[0]] || 0) + 1);
+      (((rinci[r[0]] = rinci[r[0]] || {})[r[1]]) = ((rinci[r[0]] || {})[r[1]] || [])).push([r[2], r[3], r[4]]);
+    });
+    let maks = 1;
+    d.wilayah.forEach(w => Object.values(hit[w] || {}).forEach(v => { maks = Math.max(maks, v); }));
+
+    const perHari = n => d.wilayah.reduce((a, w) => a + ((hit[w] || {})[n] || 0), 0);
+    const aktifW = d.wilayah.filter(w => Object.keys(hit[w] || {}).length);
+    const belum = d.wilayah.filter(w => !aktifW.includes(w));
+    const skrg = new Date();
+    const bulanIni = skrg.getFullYear() === d.tahun && skrg.getMonth() + 1 === d.bulan;
+    const berjalan = bulanIni ? skrg.getDate() : d.hari;
+    const hariAktif = Array.from({ length: berjalan }, (_, i) => i + 1).filter(n => perHari(n) > 0);
+    const puncak = [...hariAktif].sort((a, b) => perHari(b) - perHari(a) || b - a)[0];
+    const wilPuncak = puncak ? d.wilayah.filter(w => (hit[w] || {})[puncak]).length : 0;
+    const perJenis = {}, perJenisSemua = {};
+    rows.forEach(r => { perJenis[r[2]] = (perJenis[r[2]] || 0) + 1; });
+    d.baris.forEach(r => { perJenisSemua[r[2]] = (perJenisSemua[r[2]] || 0) + 1; });
+    const jenisTop = Object.keys(perJenis).sort((a, b) => perJenis[b] - perJenis[a])[0];
+    const bulanNama = NAMA_BULAN[d.bulan - 1] + ' ' + d.tahun;
+    const tglRingkas = hariAktif.length > 6 ? hariAktif.slice(0, 6).join(', ') + ', dst' : hariAktif.join(', ');
+    const kartu = [
+      ['Data baru bulan ini', format(rows.length),
+        jenisPilih ? 'Khusus ' + jenisPilih : 'Publikasi, berita, BRS, tabel, dan infografis'],
+      ['Kab/kota yang menambah data', aktifW.length + ' dari ' + d.wilayah.length,
+        belum.length ? 'Belum menambah: ' + belum.slice(0, 3).join(', ') + (belum.length > 3 ? ' dan ' + (belum.length - 3) + ' lainnya' : '')
+                     : 'Semua kab/kota sudah menambah data'],
+      ['Aktivitas Pembaruan', hariAktif.length + ' dari ' + berjalan + ' hari',
+        hariAktif.length ? 'Tanggal ' + tglRingkas : 'Belum ada hari dengan data baru'],
+      ['Puncak Aktivitas Pembaruan', puncak ? 'Tanggal ' + puncak : '-',
+        puncak ? perHari(puncak) + ' data baru dari ' + wilPuncak + ' kab/kota' : 'Belum ada data baru'],
+      ['Jenis data paling banyak', jenisTop || '-', jenisTop ? format(perJenis[jenisTop]) + ' data baru bulan ini' : 'Belum ada data baru']
+    ];
+    // kalimat ringkasan
+    const tebal = t => { const e = document.createElement('b'); e.textContent = t; return e; };
+    $('#ringkas').replaceChildren(...(!d.ada ? [] : rows.length === 0
+      ? ['Belum ada data baru pada ', tebal(bulanNama), jenisPilih ? ' untuk ' + jenisPilih : '', '.']
+      : ['Pada ', tebal(bulanNama), ' ada ', tebal(format(rows.length) + ' data baru'), ' dari ',
+         tebal(aktifW.length + ' kab/kota'), jenisPilih ? ' (' + jenisPilih + ')' : '',
+         '. Hari dengan data baru terbanyak: ', tebal('tanggal ' + puncak),
+         ' (' + perHari(puncak) + ' data baru).']).map(x => typeof x === 'string' ? document.createTextNode(x) : x));
+    $('#statBulan').replaceChildren(...kartu.map(([a, b, c]) => {
+      const e = document.createElement('div');
+      e.append(sel('span', a), sel('b', String(b)), sel('small', c));
+      return e;
+    }));
+
+    // pilihan cepat per jenis data (klik lagi untuk melepas)
+    $('#jenisChip').replaceChildren(sel('span', 'Lihat per jenis data:'), ...d.jenis.map(j => {
+      const c = document.createElement('button');
+      c.className = 'chip' + (jenisPilih === j ? ' aktif' : '');
+      c.append(sel('span', j), sel('b', String(perJenisSemua[j] || 0)));
+      c.title = 'Klik untuk menampilkan hanya ' + j + '. Klik lagi untuk semua jenis.';
+      c.onclick = () => { jenisPilih = jenisPilih === j ? '' : j; $('#jenisBulan').value = jenisPilih; gambarBulan(); };
+      return c;
+    }));
+
+    // 5 update terbaru dari seluruh riwayat
+    const baru = (d.terbaru || []).filter(r => !jenisPilih || r[2] === jenisPilih).slice(0, 5);
+    $('#ketTerbaru').textContent = jenisPilih ? 'Khusus ' + jenisPilih : 'Yang terakhir ditambahkan, dari semua bulan';
+    $('#terbaru').replaceChildren(...(baru.length ? baru.map(r => {
+      const bar = document.createElement('div'); bar.className = 'baru';
+      const tg = sel('div', labelTanggal(r[0])); tg.className = 'tgl';
+      const isi = document.createElement('div');
+      const it = document.createElement('div'); it.className = 'item';
+      it.append(sel('span', r[2]), document.createTextNode(' '), sel('span', r[3] || '(tanpa judul)'));
+      it.firstChild.className = 'lencana';
+      if (r[4] === 'Terdeteksi') it.appendChild(sel('small', '(tgl. saat terdeteksi)'));
+      isi.append(sel('div', r[1]), it); isi.firstChild.className = 'wil';
+      bar.append(tg, isi);
+      return bar;
+    }) : [sel('div', 'Belum ada data.')]));
+
+    // peta panas wilayah x tanggal
+    const kepala = document.createElement('tr');
+    kepala.appendChild(sel('th', 'Kab/Kota'));
+    for (let n = 1; n <= d.hari; n++) {
+      const th = sel('th', String(n));
+      th.title = 'Lihat rincian tanggal ' + n;
+      th.onclick = () => buka(n);
+      kepala.appendChild(th);
+    }
+    const thT = sel('th', 'Total'); thT.className = 'tot'; kepala.appendChild(thT);
+    $('.peta thead').replaceChildren(kepala);
+
+    $('.peta tbody').replaceChildren(...d.wilayah.map(w => {
+      const tr = document.createElement('tr');
+      tr.appendChild(sel('td', w));
+      let tot = 0;
+      for (let n = 1; n <= d.hari; n++) {
+        const v = (hit[w] || {})[n] || 0; tot += v;
+        const td = sel('td', v ? String(v) : '');
+        if (v) {
+          const a = 0.18 + 0.82 * v / maks;
+          td.style.background = 'rgba(42,120,214,' + a.toFixed(2) + ')';
+          td.style.color = a > 0.55 ? '#fff' : '#142033';
+          td.className = 'sel';
+          td.title = w + ', tanggal ' + n + ': ' + v + ' data baru';
+          td.onclick = () => buka(n);
+        }
+        tr.appendChild(td);
+      }
+      const tt = sel('td', tot ? String(tot) : ''); tt.className = 'tot'; tr.appendChild(tt);
+      return tr;
+    }));
+
+    // rincian per tanggal
+    $('#daftarHari').replaceChildren(...Array.from({ length: d.hari }, (_, i) => i + 1).map(n => {
+      const det = document.createElement('details');
+      det.id = 'hari' + n;
+      const nm = NAMA_HARI[new Date(d.tahun, d.bulan - 1, n).getDay()];
+      const wil = Object.keys(rinci[n] || {}).sort((a, b) => d.wilayah.indexOf(a) - d.wilayah.indexOf(b));
+      const sm = document.createElement('summary');
+      sm.append(sel('span', nm), document.createTextNode('Tgl ' + n));
+      if (!wil.length) {
+        sm.className = 'kosong';
+        sm.append(sel('span', 'tidak ada data baru'));
+        sm.onclick = e => e.preventDefault();
+        det.appendChild(sm);
+        return det;
+      }
+      sm.append(sel('span', wil.length + ' kab/kota · ' + perHari(n) + ' data baru'));
+      det.appendChild(sm);
+      const isi = document.createElement('div'); isi.className = 'isiHari';
+      wil.forEach(w => {
+        isi.appendChild(sel('div', w + ' · ' + rinci[n][w].length + ' data baru')).className = 'wil';
+        rinci[n][w].forEach(([j, judul, sumber]) => {
+          const it = document.createElement('div'); it.className = 'item';
+          it.append(sel('span', j), document.createTextNode(' '), sel('span', judul || '(tanpa judul)'));
+          it.firstChild.className = 'lencana';
+          if (sumber === 'Terdeteksi') it.appendChild(sel('small', '(tgl. saat terdeteksi)'));
+          isi.appendChild(it);
+        });
+      });
+      det.appendChild(isi);
+      return det;
+    }));
+  }
+
+  function labelTanggal(t) {
+    const [y, m, dd] = t.split('-').map(Number);
+    const x = new Date(y, m - 1, dd), n = new Date();
+    const selisih = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - x) / 86400000);
+    if (selisih === 0) return 'Hari ini';
+    if (selisih === 1) return 'Kemarin';
+    return NAMA_HARI[x.getDay()] + ', ' + dd + ' ' + NAMA_BULAN[m - 1] + ' ' + y;
+  }
+
+  function buka(n) {
+    const e = document.getElementById('hari' + n);
+    if (!e || e.querySelector('.kosong')) return;
+    e.open = true;
+    e.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>

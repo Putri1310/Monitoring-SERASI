@@ -1,0 +1,5 @@
+# Jangan pernah menyimpan kunci API atau URL pribadi di repository
+.env
+*.key
+.clasp.json
+.DS_Store
